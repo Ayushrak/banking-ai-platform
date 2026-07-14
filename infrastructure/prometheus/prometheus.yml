@@ -1,0 +1,148 @@
+# Prometheus Configuration for Banking AI Platform
+# 100% FREE - Open Source Monitoring
+
+global:
+  scrape_interval: 15s # Scrape metrics every 15 seconds
+  evaluation_interval: 15s # Evaluate rules every 15 seconds
+  external_labels:
+    cluster: 'banking-ai-platform'
+    environment: 'production'
+
+# Alertmanager configuration (optional)
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          # - 'alertmanager:9093'
+
+# Rule files for alerting
+rule_files:
+  # - "alerts/*.yml"
+
+# Scrape configurations
+scrape_configs:
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+        labels:
+          service: 'prometheus'
+          type: 'monitoring'
+
+  # API Gateway (.NET)
+  - job_name: 'api-gateway'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['host.docker.internal:5000']
+        labels:
+          service: 'api-gateway'
+          type: 'dotnet'
+          tier: 'gateway'
+
+  # UPI Service (.NET)
+  - job_name: 'upi-service'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['host.docker.internal:5001']
+        labels:
+          service: 'upi-service'
+          type: 'dotnet'
+          tier: 'backend'
+          domain: 'payments'
+
+  # Loan Service (.NET)
+  - job_name: 'loan-service'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['host.docker.internal:5002']
+        labels:
+          service: 'loan-service'
+          type: 'dotnet'
+          tier: 'backend'
+          domain: 'lending'
+
+  # Card Service (.NET)
+  - job_name: 'card-service'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['host.docker.internal:5003']
+        labels:
+          service: 'card-service'
+          type: 'dotnet'
+          tier: 'backend'
+          domain: 'cards'
+
+  # Document Service (.NET)
+  - job_name: 'document-service'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['host.docker.internal:5004']
+        labels:
+          service: 'document-service'
+          type: 'dotnet'
+          tier: 'backend'
+          domain: 'documents'
+
+  # Customer Service (.NET)
+  - job_name: 'customer-service'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['host.docker.internal:5005']
+        labels:
+          service: 'customer-service'
+          type: 'dotnet'
+          tier: 'backend'
+          domain: 'support'
+
+  # AI Orchestration Service (Python/FastAPI)
+  - job_name: 'ai-orchestrator'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['host.docker.internal:8000']
+        labels:
+          service: 'ai-orchestrator'
+          type: 'python'
+          tier: 'ai'
+          domain: 'ml'
+
+  # PostgreSQL Exporter
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+        labels:
+          service: 'postgres'
+          type: 'database'
+
+  # Redis Exporter
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+        labels:
+          service: 'redis'
+          type: 'cache'
+
+  # Qdrant (Vector Store)
+  - job_name: 'qdrant'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['qdrant:6333']
+        labels:
+          service: 'qdrant'
+          type: 'vector-db'
+          tier: 'ai'
+
+  # Node Exporter (System Metrics)
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+        labels:
+          service: 'node-exporter'
+          type: 'infrastructure'
+
+  # cAdvisor (Container Metrics)
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+        labels:
+          service: 'cadvisor'
+          type: 'infrastructure'

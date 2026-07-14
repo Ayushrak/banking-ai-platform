@@ -1,0 +1,234 @@
+# ============================================
+# ENVIRONMENT & SECRETS
+# ============================================
+.env
+.env.local
+.env.*.local
+*.env
+*.key
+*.pem
+*.pfx
+*.p12
+
+# ============================================
+# PYTHON
+# ============================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+.hypothesis/
+
+# ============================================
+# .NET / C#
+# ============================================
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+*.user
+*.suo
+*.cache
+*.log
+*.vspscc
+*.vssscc
+.vs/
+.vscode/
+*.csproj.user
+*.pubxml
+*.pubxml.user
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# ============================================
+# NODE.JS / REACT / REACT NATIVE
+# ============================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.eslintcache
+.stylelintcache
+.pnp.*
+.yarn/
+dist/
+build/
+.next/
+out/
+.cache/
+.parcel-cache/
+.expo/
+.expo-shared/
+web-build/
+
+# ============================================
+# FRONTEND BUILD ARTIFACTS
+# ============================================
+frontend/dist/
+frontend/build/
+frontend/.next/
+frontend/out/
+mobile/dist/
+mobile/build/
+mobile/.expo/
+
+# ============================================
+# DATABASES & DATA
+# ============================================
+*.db
+*.sqlite
+*.sqlite3
+*.mdf
+*.ldf
+*.bak
+postgres_data/
+mongo_data/
+redis_data/
+qdrant_data/
+neo4j_data/
+prometheus_data/
+grafana_data/
+
+# ============================================
+# DOCKER
+# ============================================
+docker-compose.override.yml
+.dockerignore
+
+# ============================================
+# LOGS
+# ============================================
+*.log
+logs/
+*.log.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+pnpm-debug.log*
+
+# ============================================
+# IDE & EDITORS
+# ============================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+.project
+.classpath
+.settings/
+*.sublime-workspace
+*.sublime-project
+
+# ============================================
+# OS
+# ============================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ============================================
+# PACKAGE MANAGERS
+# ============================================
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+Pipfile.lock
+
+# ============================================
+# TEMPORARY FILES
+# ============================================
+*.tmp
+*.temp
+*.swp
+*.bak
+*.old
+*~
+
+# ============================================
+# CERTIFICATES & KEYS
+# ============================================
+*.cer
+*.crt
+*.der
+*.key
+*.pem
+*.pfx
+*.p12
+*.jks
+*.keystore
+
+# ============================================
+# AI MODEL FILES (if any)
+# ============================================
+*.gguf
+*.bin
+*.safetensors
+models/
+weights/
+
+# ============================================
+# TESTING
+# ============================================
+coverage/
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.jest/
+test-results/
+e2e-results/
+
+# ============================================
+# DOCUMENTATION BUILD
+# ============================================
+docs/_build/
+docs/.doctrees/
+site/
+
+# ============================================
+# MISC
+# ============================================
+*.bak
+*.orig
+*.rej
+.history/
+.sass-cache/
+*.css.map
+*.js.map

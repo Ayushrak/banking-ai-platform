@@ -1,0 +1,190 @@
+{
+  "dashboard": {
+    "title": "AI Agents - Performance & Usage",
+    "tags": ["ai", "agents", "ml", "llm"],
+    "timezone": "browser",
+    "schemaVersion": 36,
+    "version": 1,
+    "refresh": "30s",
+    "panels": [
+      {
+        "id": 1,
+        "title": "LLM Provider Usage",
+        "type": "piechart",
+        "gridPos": { "x": 0, "y": 0, "w": 8, "h": 8 },
+        "targets": [
+          {
+            "expr": "sum(llm_requests_total) by (provider)",
+            "legendFormat": "{{provider}}"
+          }
+        ],
+        "options": {
+          "legend": { "displayMode": "list", "placement": "bottom" },
+          "pieType": "pie"
+        }
+      },
+      {
+        "id": 2,
+        "title": "LLM Response Time by Provider",
+        "type": "graph",
+        "gridPos": { "x": 8, "y": 0, "w": 16, "h": 8 },
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, rate(llm_response_duration_seconds_bucket[5m])) by (provider)",
+            "legendFormat": "{{provider}} - p95"
+          },
+          {
+            "expr": "histogram_quantile(0.50, rate(llm_response_duration_seconds_bucket[5m])) by (provider)",
+            "legendFormat": "{{provider}} - p50"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "color": { "mode": "palette-classic" }
+          }
+        }
+      },
+      {
+        "id": 3,
+        "title": "Embedding Generation Time",
+        "type": "graph",
+        "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+        "targets": [
+          {
+            "expr": "rate(embedding_generation_duration_sum[5m]) / rate(embedding_generation_duration_count[5m])",
+            "legendFormat": "Average embedding time"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s"
+          }
+        }
+      },
+      {
+        "id": 4,
+        "title": "Vector Search Performance",
+        "type": "graph",
+        "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, rate(vector_search_duration_seconds_bucket[5m]))",
+            "legendFormat": "p95"
+          },
+          {
+            "expr": "histogram_quantile(0.50, rate(vector_search_duration_seconds_bucket[5m]))",
+            "legendFormat": "p50"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s"
+          }
+        }
+      },
+      {
+        "id": 5,
+        "title": "Total LLM Tokens Used (per hour)",
+        "type": "stat",
+        "gridPos": { "x": 0, "y": 16, "w": 8, "h": 4 },
+        "targets": [
+          {
+            "expr": "sum(increase(llm_tokens_total[1h]))"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": { "mode": "thresholds" },
+            "unit": "short",
+            "decimals": 0,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                { "value": 0, "color": "green" },
+                { "value": 100000, "color": "yellow" },
+                { "value": 500000, "color": "orange" }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 6,
+        "title": "AI Agent Success Rate",
+        "type": "gauge",
+        "gridPos": { "x": 8, "y": 16, "w": 8, "h": 4 },
+        "targets": [
+          {
+            "expr": "sum(rate(ai_agent_success_total[5m])) / sum(rate(ai_agent_requests_total[5m])) * 100"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "max": 100,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                { "value": 0, "color": "red" },
+                { "value": 95, "color": "yellow" },
+                { "value": 99, "color": "green" }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 7,
+        "title": "Document Processing Queue",
+        "type": "stat",
+        "gridPos": { "x": 16, "y": 16, "w": 8, "h": 4 },
+        "targets": [
+          {
+            "expr": "sum(document_processing_queue_size)"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": { "mode": "thresholds" },
+            "unit": "short",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                { "value": 0, "color": "green" },
+                { "value": 10, "color": "yellow" },
+                { "value": 50, "color": "red" }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 8,
+        "title": "Cost Savings (FREE Stack)",
+        "type": "stat",
+        "gridPos": { "x": 0, "y": 20, "w": 24, "h": 4 },
+        "targets": [
+          {
+            "expr": "0"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "currencyUSD",
+            "color": { "mode": "fixed", "fixedColor": "green" },
+            "mappings": [
+              {
+                "type": "special",
+                "options": {
+                  "match": "null",
+                  "result": { "text": "$0/month - 100% FREE Stack (Ollama + Groq + NVIDIA NIM + Qdrant)" }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

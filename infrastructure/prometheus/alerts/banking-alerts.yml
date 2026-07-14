@@ -1,0 +1,210 @@
+# Prometheus Alert Rules for Banking Platform
+
+groups:
+  - name: service_availability
+    interval: 30s
+    rules:
+      - alert: ServiceDown
+        expr: up{job=~".*-service"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: availability
+        annotations:
+          summary: "Service {{ $labels.service }} is down"
+          description: "{{ $labels.service }} has been down for more than 1 minute"
+
+      - alert: HighErrorRate
+        expr: (sum(rate(http_requests_total{status=~"5.."}[5m])) by (service) / sum(rate(http_requests_total[5m])) by (service)) * 100 > 5
+        for: 5m
+        labels:
+          severity: warning
+          category: errors
+        annotations:
+          summary: "High error rate on {{ $labels.service }}"
+          description: "{{ $labels.service }} has error rate above 5% (current: {{ $value }}%)"
+
+      - alert: CriticalErrorRate
+        expr: (sum(rate(http_requests_total{status=~"5.."}[5m])) by (service) / sum(rate(http_requests_total[5m])) by (service)) * 100 > 10
+        for: 2m
+        labels:
+          severity: critical
+          category: errors
+        annotations:
+          summary: "Critical error rate on {{ $labels.service }}"
+          description: "{{ $labels.service }} has error rate above 10% (current: {{ $value }}%)"
+
+  - name: performance
+    interval: 30s
+    rules:
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+          category: performance
+        annotations:
+          summary: "High response time on {{ $labels.service }}"
+          description: "P95 response time is above 2 seconds (current: {{ $value }}s)"
+
+      - alert: CriticalResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 5
+        for: 2m
+        labels:
+          severity: critical
+          category: performance
+        annotations:
+          summary: "Critical response time on {{ $labels.service }}"
+          description: "P95 response time is above 5 seconds (current: {{ $value }}s)"
+
+  - name: database
+    interval: 30s
+    rules:
+      - alert: DatabaseConnectionPoolHigh
+        expr: (sum(database_connections_active) / sum(database_connections_max)) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+          category: database
+        annotations:
+          summary: "Database connection pool usage high"
+          description: "Connection pool usage is above 80% (current: {{ $value }}%)"
+
+      - alert: DatabaseConnectionPoolCritical
+        expr: (sum(database_connections_active) / sum(database_connections_max)) * 100 > 95
+        for: 2m
+        labels:
+          severity: critical
+          category: database
+        annotations:
+          summary: "Database connection pool critical"
+          description: "Connection pool usage is above 95% (current: {{ $value }}%)"
+
+      - alert: SlowDatabaseQueries
+        expr: histogram_quantile(0.95, rate(database_query_duration_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+          category: database
+        annotations:
+          summary: "Slow database queries detected"
+          description: "P95 query time is above 1 second (current: {{ $value }}s)"
+
+  - name: ai_agents
+    interval: 30s
+    rules:
+      - alert: HighLLMResponseTime
+        expr: histogram_quantile(0.95, rate(llm_response_duration_seconds_bucket[5m])) > 10
+        for: 5m
+        labels:
+          severity: warning
+          category: ai
+        annotations:
+          summary: "High LLM response time"
+          description: "LLM P95 response time is above 10 seconds (current: {{ $value }}s)"
+
+      - alert: LLMProviderDown
+        expr: sum(rate(llm_requests_total{status="error"}[5m])) by (provider) / sum(rate(llm_requests_total[5m])) by (provider) > 0.5
+        for: 3m
+        labels:
+          severity: critical
+          category: ai
+        annotations:
+          summary: "LLM provider {{ $labels.provider }} having issues"
+          description: "{{ $labels.provider }} has high failure rate ({{ $value }})"
+
+      - alert: HighTokenUsage
+        expr: sum(increase(llm_tokens_total[1h])) > 1000000
+        for: 1m
+        labels:
+          severity: warning
+          category: ai
+        annotations:
+          summary: "High LLM token usage"
+          description: "Token usage exceeded 1M in the last hour"
+
+      - alert: VectorSearchSlow
+        expr: histogram_quantile(0.95, rate(vector_search_duration_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+          category: ai
+        annotations:
+          summary: "Vector search performance degraded"
+          description: "Vector search P95 time is above 1 second (current: {{ $value }}s)"
+
+  - name: business_metrics
+    interval: 1m
+    rules:
+      - alert: UPITransactionsDrop
+        expr: sum(rate(upi_transactions_total[5m])) < 10
+        for: 10m
+        labels:
+          severity: warning
+          category: business
+        annotations:
+          summary: "UPI transactions dropped significantly"
+          description: "UPI transaction rate is below 10/min for 10 minutes"
+
+      - alert: HighUPIFailureRate
+        expr: sum(rate(upi_transactions_total{status="failed"}[5m])) / sum(rate(upi_transactions_total[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+          category: business
+        annotations:
+          summary: "High UPI transaction failure rate"
+          description: "UPI failure rate is above 10% (current: {{ $value }})"
+
+  - name: infrastructure
+    interval: 30s
+    rules:
+      - alert: HighCPUUsage
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          category: infrastructure
+        annotations:
+          summary: "High CPU usage on {{ $labels.instance }}"
+          description: "CPU usage is above 80% (current: {{ $value }}%)"
+
+      - alert: HighMemoryUsage
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          category: infrastructure
+        annotations:
+          summary: "High memory usage on {{ $labels.instance }}"
+          description: "Memory usage is above 85% (current: {{ $value }}%)"
+
+      - alert: DiskSpaceLow
+        expr: (node_filesystem_avail_bytes / node_filesystem_size_bytes) * 100 < 15
+        for: 5m
+        labels:
+          severity: warning
+          category: infrastructure
+        annotations:
+          summary: "Low disk space on {{ $labels.instance }}"
+          description: "Disk space is below 15% (current: {{ $value }}%)"
+
+      - alert: RedisDown
+        expr: up{job="redis"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: infrastructure
+        annotations:
+          summary: "Redis is down"
+          description: "Redis has been down for more than 1 minute"
+
+      - alert: QdrantDown
+        expr: up{job="qdrant"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: infrastructure
+        annotations:
+          summary: "Qdrant vector store is down"
+          description: "Qdrant has been down for more than 1 minute"
